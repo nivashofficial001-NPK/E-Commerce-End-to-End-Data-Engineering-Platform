@@ -1,0 +1,20 @@
+{
+  "dataset_type": "SYNTHETIC_DEMONSTRATION_DATA",
+  "is_synthetic": true,
+  "warning": "Generated locally for testing/demo purposes. NOT official Kaggle Olist data.",
+  "generated_at_utc": "2026-12-28T05:14:12Z",
+  "seed": 42,
+  "injected_quality_issues": 6,
+  "file_row_counts": {
+    "olist_customers_dataset.csv": 901,
+    "olist_orders_dataset.csv": 1202,
+    "olist_order_items_dataset.csv": 1720,
+    "olist_order_payments_dataset.csv": 1319,
+    "olist_order_reviews_dataset.csv": 1074,
+    "olist_products_dataset.csv": 220,
+    "olist_sellers_dataset.csv": 60,
+    "olist_geolocation_dataset.csv": 120,
+    "product_category_name_translation.csv": 12
+  },
+  "total_rows": 6628
+}

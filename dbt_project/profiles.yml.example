@@ -1,0 +1,17 @@
+# Copy this file to `dbt_project/profiles.yml` (gitignored) or point
+# DBT_PROFILES_DIR to a directory containing `profiles.yml`.
+# NEVER commit real passwords. All credentials are read from environment variables.
+
+ecommerce_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST', 'localhost') }}"
+      port: "{{ env_var('POSTGRES_PORT', '5432') | as_number }}"
+      user: "{{ env_var('POSTGRES_DW_USER', 'etl_user') }}"
+      password: "{{ env_var('POSTGRES_DW_PASSWORD') }}"
+      dbname: "{{ env_var('POSTGRES_DW_DB', 'ecommerce_dw') }}"
+      schema: gold
+      threads: 2
+      keepalives_idle: 0

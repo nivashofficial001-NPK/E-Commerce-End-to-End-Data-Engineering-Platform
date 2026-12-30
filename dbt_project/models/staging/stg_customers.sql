@@ -1,0 +1,9 @@
+SELECT
+    customer_id,
+    customer_unique_id,
+    customer_zip_code_prefix AS zip_code_prefix,
+    customer_city AS city,
+    customer_state AS state,
+    _batch_id,
+    _updated_at
+FROM {{ source('silver', 'customers') }}

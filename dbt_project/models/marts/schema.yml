@@ -1,0 +1,115 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: "Customer dimension enriched with repeat-purchase indicator (based on customer_unique_id)."
+    columns:
+      - name: customer_id
+        tests: [not_null, unique]
+      - name: customer_unique_id
+        tests: [not_null]
+
+  - name: dim_products
+    description: "Product dimension with English category name and computed cubic volume."
+    columns:
+      - name: product_id
+        tests: [not_null, unique]
+      - name: category_name_en
+        tests: [not_null]
+
+  - name: dim_sellers
+    description: "Seller dimension with city/state/zip prefix."
+    columns:
+      - name: seller_id
+        tests: [not_null, unique]
+
+  - name: dim_geolocation
+    description: "Zip-prefix aggregated geolocation coordinates dimension."
+    columns:
+      - name: zip_code_prefix
+        tests: [not_null, unique]
+
+  - name: dim_date
+    description: "Calendar date dimension generated dynamically across order date span."
+    columns:
+      - name: date_key
+        tests: [not_null, unique]
+      - name: full_date
+        tests: [not_null, unique]
+
+  - name: fact_orders
+    description: "Order-level fact table. Grain: 1 row per unique order_id."
+    columns:
+      - name: order_id
+        tests: [not_null, unique]
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: purchase_date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: order_status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['created', 'approved', 'invoiced', 'processing', 'shipped', 'delivered', 'unavailable', 'canceled']
+
+  - name: fact_order_items
+    description: "Line-item fact table. Grain: 1 row per (order_id, order_item_id)."
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fact_orders')
+              field: order_id
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: product_id
+      - name: seller_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_sellers')
+              field: seller_id
+
+  - name: fact_payments
+    description: "Payment transaction fact table. Grain: 1 row per (order_id, payment_sequential)."
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fact_orders')
+              field: order_id
+      - name: payment_type
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['credit_card', 'boleto', 'voucher', 'debit_card', 'not_defined']
+
+  - name: fact_reviews
+    description: "Customer review fact table. Grain: 1 row per (review_id, order_id)."
+    columns:
+      - name: review_id
+        tests: [not_null]
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fact_orders')
+              field: order_id
+      - name: review_score
+        tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 3, 4, 5]

@@ -1,0 +1,11 @@
+# Core ETL & Data Engineering dependencies (Python 3.11)
+# Compatible with Apache Airflow 2.10.5 constraints
+pandas==2.2.3
+SQLAlchemy==1.4.54
+psycopg2-binary==2.9.10
+PyYAML==6.0.2
+python-dotenv==1.0.1
+pytest==8.3.4
+pytest-cov==6.0.0
+Faker==33.1.0
+tabulate==0.9.0

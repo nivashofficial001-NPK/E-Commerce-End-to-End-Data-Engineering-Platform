@@ -1,0 +1,175 @@
+# ==============================================================================
+# E-Commerce End-to-End Data Engineering Platform — Docker Compose
+# Optimized for a 16 GB RAM Windows 11 laptop:
+#   - Single PostgreSQL 16 instance hosting ecommerce_dw, airflow_metadata, metabase_app
+#   - Airflow 2.10.5 with LocalExecutor (no Celery / Redis overhead)
+#   - Metabase Open Source Edition connected via least-privilege bi_reader user
+# Copy `.env.example` to `.env` before running: `docker compose up -d --build`
+# ==============================================================================
+
+x-airflow-common: &airflow-common
+  build:
+    context: .
+    dockerfile: Dockerfile
+  env_file:
+    - .env
+  environment:
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_AIRFLOW_USER:?Set POSTGRES_AIRFLOW_USER in .env}:${POSTGRES_AIRFLOW_PASSWORD:?Set POSTGRES_AIRFLOW_PASSWORD in .env}@postgres:5432/${POSTGRES_AIRFLOW_DB:-airflow_metadata}
+    AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:-}
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "false"
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    DB_BACKEND: postgres
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: "5432"
+    DBT_PROFILES_DIR: /opt/airflow/project/dbt_project
+    DBT_BIN: /opt/dbt_venv/bin/dbt
+    PYTHONPATH: /opt/airflow/project
+  volumes:
+    - ./airflow/dags:/opt/airflow/dags
+    - ./airflow/plugins:/opt/airflow/plugins
+    - ./config:/opt/airflow/project/config:ro
+    - ./ingestion:/opt/airflow/project/ingestion:ro
+    - ./transformations:/opt/airflow/project/transformations:ro
+    - ./scripts:/opt/airflow/project/scripts:ro
+    - ./database:/opt/airflow/project/database:ro
+    - ./dbt_project:/opt/airflow/project/dbt_project
+    - ./data:/opt/airflow/project/data
+    - ./logs:/opt/airflow/project/logs
+    - ./reports:/opt/airflow/project/reports
+    - airflow_logs:/opt/airflow/logs
+  user: "${AIRFLOW_UID:-50000}:0"
+  depends_on:
+    postgres:
+      condition: service_healthy
+  networks:
+    - ecommerce_net
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ecommerce_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?Set POSTGRES_SUPERUSER_PASSWORD in .env}
+      POSTGRES_DB: postgres
+      POSTGRES_DW_DB: ${POSTGRES_DW_DB:-ecommerce_dw}
+      POSTGRES_DW_USER: ${POSTGRES_DW_USER:?Set POSTGRES_DW_USER in .env}
+      POSTGRES_DW_PASSWORD: ${POSTGRES_DW_PASSWORD:?Set POSTGRES_DW_PASSWORD in .env}
+      POSTGRES_BI_USER: ${POSTGRES_BI_USER:?Set POSTGRES_BI_USER in .env}
+      POSTGRES_BI_PASSWORD: ${POSTGRES_BI_PASSWORD:?Set POSTGRES_BI_PASSWORD in .env}
+      POSTGRES_AIRFLOW_DB: ${POSTGRES_AIRFLOW_DB:-airflow_metadata}
+      POSTGRES_AIRFLOW_USER: ${POSTGRES_AIRFLOW_USER:?Set POSTGRES_AIRFLOW_USER in .env}
+      POSTGRES_AIRFLOW_PASSWORD: ${POSTGRES_AIRFLOW_PASSWORD:?Set POSTGRES_AIRFLOW_PASSWORD in .env}
+      MB_DB_DBNAME: ${MB_DB_DBNAME:-metabase_app}
+      MB_DB_USER: ${MB_DB_USER:?Set MB_DB_USER in .env}
+      MB_DB_PASS: ${MB_DB_PASS:?Set MB_DB_PASS in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init/01_init_databases_and_users.sh:/docker-entrypoint-initdb.d/01_init_databases_and_users.sh:ro
+      - ./database/schemas:/docker-entrypoint-initdb.d/schemas:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_SUPERUSER:-postgres} -d ${POSTGRES_DW_DB:-ecommerce_dw}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    mem_limit: 1024m
+    networks:
+      - ecommerce_net
+
+  airflow-init:
+    <<: *airflow-common
+    container_name: ecommerce_airflow_init
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db migrate &&
+        airflow users create \
+          --username "${AIRFLOW_ADMIN_USER:-admin}" \
+          --password "${AIRFLOW_ADMIN_PASSWORD:?Set AIRFLOW_ADMIN_PASSWORD in .env}" \
+          --firstname Data \
+          --lastname Engineer \
+          --role Admin \
+          --email "${AIRFLOW_ADMIN_EMAIL:-admin@example.local}" || true
+    restart: "no"
+    mem_limit: 768m
+
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: ecommerce_airflow_webserver
+    command: webserver
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${AIRFLOW_WEBSERVER_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    mem_limit: 1024m
+
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: ecommerce_airflow_scheduler
+    command: scheduler
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "airflow jobs check --job-type SchedulerJob --hostname \"$${HOSTNAME}\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    mem_limit: 1024m
+
+  metabase:
+    image: metabase/metabase:v0.51.4
+    container_name: ecommerce_metabase
+    restart: unless-stopped
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_DBNAME: ${MB_DB_DBNAME:-metabase_app}
+      MB_DB_PORT: "5432"
+      MB_DB_USER: ${MB_DB_USER:?Set MB_DB_USER in .env}
+      MB_DB_PASS: ${MB_DB_PASS:?Set MB_DB_PASS in .env}
+      MB_DB_HOST: postgres
+      JAVA_TOOL_OPTIONS: "-Xmx768m"
+    ports:
+      - "127.0.0.1:${METABASE_PORT:-3000}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail -s http://localhost:3000/api/health | grep -q ok"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    mem_limit: 1024m
+    networks:
+      - ecommerce_net
+
+volumes:
+  postgres_data:
+  airflow_logs:
+
+networks:
+  ecommerce_net:
+    driver: bridge

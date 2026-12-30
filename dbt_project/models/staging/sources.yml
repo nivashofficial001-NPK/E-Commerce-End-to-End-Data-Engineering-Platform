@@ -1,0 +1,24 @@
+version: 2
+
+sources:
+  - name: silver
+    database: "{{ env_var('POSTGRES_DW_DB', 'ecommerce_dw') }}"
+    schema: silver
+    description: "Cleaned and typed operational layer populated by the Python ETL pipeline."
+    tables:
+      - name: customers
+        description: "Deduplicated customer records."
+      - name: orders
+        description: "Cleaned orders with delivery duration and late flag."
+      - name: order_items
+        description: "Validated line items per order."
+      - name: payments
+        description: "Validated payment transactions per order."
+      - name: reviews
+        description: "Customer reviews with validated score 1..5."
+      - name: products
+        description: "Products enriched with English category names."
+      - name: sellers
+        description: "Deduplicated seller records."
+      - name: geolocation
+        description: "Zip-prefix aggregated Brazilian geolocation coordinates."

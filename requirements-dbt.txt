@@ -1,0 +1,4 @@
+# Isolated dbt Core dependencies (Python 3.11)
+# Installed into /opt/dbt_venv in Docker to prevent dependency conflicts with Airflow 2.10.5
+dbt-core==1.8.8
+dbt-postgres==1.8.2

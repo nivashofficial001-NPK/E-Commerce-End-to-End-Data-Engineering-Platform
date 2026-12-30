@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment & Secrets
+.env
+*.env.local
+profiles.yml
+dbt_project/profiles.yml
+!dbt_project/profiles.yml.example
+*.pem
+*.key
+
+# Data files (never commit large datasets or generated outputs)
+data/raw/*.csv
+data/sample/*.csv
+data/uploaded/*.csv
+data/processed/*
+data/rejected/*
+!data/raw/.gitkeep
+!data/sample/.gitkeep
+!data/uploaded/.gitkeep
+!data/processed/.gitkeep
+!data/rejected/.gitkeep
+
+# Local SQLite fallback databases
+*.db
+*.sqlite
+*.sqlite3
+data/*.db*
+data/local_dw/
+data/uploaded_dw/
+
+# Logs & Reports generated at runtime
+logs/*
+!logs/.gitkeep
+reports/*.json
+reports/*.txt
+reports/*.html
+reports/*.md
+!reports/.gitkeep
+
+# Airflow runtime
+airflow/logs/
+airflow/airflow.cfg
+airflow/airflow.db
+airflow/webserver_config.py
+
+# dbt runtime
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+
+# Docker / OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

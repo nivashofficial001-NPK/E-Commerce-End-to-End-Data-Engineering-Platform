@@ -69,22 +69,11 @@ E-commerce operations generate siloed operational datasets across customers, ord
 
 ## 4. System Architecture
 
-```mermaid
-flowchart TB
-    A["CSV Sources\n(data/raw/ OR data/sample/)"] --> B["File & Schema Validator\n(ingestion/validation/)"]
-    B --> C["Chunked Python ETL\n(ingestion/extract/ & load/)"]
-    C --> D["PostgreSQL 16 (ecommerce_dw)\nBronze Schema"]
-    D --> E["Silver Schema\nCleaned + Deduped + FK Checked"]
-    E --> F["dbt Core (dbt-postgres)\nStaging Views + Mart Tables"]
-    F --> G["Gold Star Schema\n5 Dimensions + 4 Facts"]
-    G --> H["Metabase OSS\n5 BI Dashboards (bi_reader)"]
-    E --> I["Audit Schema\nRuns, Watermarks, DQ, Rejects"]
-    J["Apache Airflow 2.10.5 (LocalExecutor)"] -. orchestrates .-> B
-    J -. orchestrates .-> C
-    J -. orchestrates .-> F
-```
+<div align="center">
+  <img src="docs/architecture/system_architecture.svg" alt="E-Commerce End-to-End Data Engineering Platform — System Architecture" width="100%" />
+</div>
 
-See [SYSTEM_ARCHITECTURE.md](docs/architecture/SYSTEM_ARCHITECTURE.md) for the full design.
+See [SYSTEM_ARCHITECTURE.md](docs/architecture/SYSTEM_ARCHITECTURE.md) for the full design and layer responsibilities.
 
 ## 5. Technology Stack
 

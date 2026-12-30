@@ -8,6 +8,10 @@ For offline/laptop execution without Docker, the Python ETL engine also supports
 
 ## High-Level Architecture
 
+<div align="center">
+  <img src="system_architecture.svg" alt="E-Commerce End-to-End Data Engineering Platform — System Architecture" width="100%" />
+</div>
+
 ```mermaid
 flowchart TB
     subgraph Sources["Data Sources (Strictly Isolated Modes)"]

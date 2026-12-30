@@ -1,6 +1,49 @@
-# E-Commerce End-to-End Data Engineering Platform
+<div align="center">
 
-A production-inspired, laptop-friendly **Medallion Architecture (Bronze → Silver → Gold)** Data Engineering platform built around the Brazilian E-Commerce (Olist) data model.
+  <img src="docs/screenshots/project_logo.svg" alt="E-Commerce Data Engineering Platform Logo" width="88" height="88" />
+
+  <h1>E-Commerce End-to-End Data Engineering Platform</h1>
+
+  <p>
+    <strong>A production-inspired, laptop-friendly Medallion Architecture (Bronze → Silver → Gold) Data Engineering platform built around the Brazilian E-Commerce (Olist) data model.</strong>
+  </p>
+
+  <!-- Tech Stack / Programming Icons -->
+  <p>
+    <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+    <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+    <img src="https://img.shields.io/badge/Apache%20Airflow-2.10.5-017CEE?style=for-the-badge&logo=apacheairflow&logoColor=white" alt="Apache Airflow" />
+    <img src="https://img.shields.io/badge/dbt-Core%201.8-FF694B?style=for-the-badge&logo=dbt&logoColor=white" alt="dbt Core" />
+    <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+    <img src="https://img.shields.io/badge/Metabase-OSS-509EE3?style=for-the-badge&logo=metabase&logoColor=white" alt="Metabase" />
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/SQLite-3-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite" />
+    <img src="https://img.shields.io/badge/Pandas-2.2.3-150458?style=flat-square&logo=pandas&logoColor=white" alt="Pandas" />
+    <img src="https://img.shields.io/badge/SQLAlchemy-1.4.54-D71F00?style=flat-square&logo=sqlalchemy&logoColor=white" alt="SQLAlchemy" />
+    <img src="https://img.shields.io/badge/Pytest-8.3.4-0A9EDC?style=flat-square&logo=pytest&logoColor=white" alt="Pytest" />
+    <img src="https://img.shields.io/badge/Git-Ready-F05032?style=flat-square&logo=git&logoColor=white" alt="Git" />
+    <img src="https://img.shields.io/badge/License-MIT-22C55E?style=flat-square" alt="MIT License" />
+  </p>
+
+  <br />
+
+  <!-- Centered Live Dashboard Screenshots -->
+  <h3>Executive Sales Dashboard</h3>
+  <img src="docs/screenshots/dashboard_executive_sales.jpg" alt="Executive Sales Overview Dashboard" width="90%" />
+
+  <br /><br />
+
+  <h3>Delivery &amp; Reviews Analytics</h3>
+  <img src="docs/screenshots/dashboard_delivery_reviews.jpg" alt="Delivery and Reviews Analytics Dashboard" width="90%" />
+
+  <br /><br />
+
+  <h3>User CSV Upload &amp; Validation Workspace</h3>
+  <img src="docs/screenshots/dashboard_upload_csv.jpg" alt="User CSV Upload Workspace" width="90%" />
+
+</div>
 
 ---
 
@@ -80,6 +123,9 @@ python scripts/validate_dataset.py --mode sample
 python scripts/run_pipeline.py --backend sqlite --mode sample
 python scripts/verify_dashboard_queries.py --backend sqlite
 python -m unittest discover -s tests -v
+
+# Launch the interactive local web dashboard (with CSV upload, SVG charts & live ETL trigger)
+python scripts/local_dashboard.py --host 127.0.0.1 --port 8050 --backend sqlite
 ```
 
 ### Option B — Full Docker Stack (PostgreSQL 16 + Airflow + Metabase)
@@ -167,7 +213,17 @@ See [TROUBLESHOOTING.md](docs/setup/TROUBLESHOOTING.md).
 
 ## 19. Screenshots
 
-Store captured UI screenshots in `docs/screenshots/` after starting Airflow and Metabase in Docker:
+<div align="center">
+
+| Dashboard View | Screenshot |
+| --- | --- |
+| **Executive Sales Overview** | <img src="docs/screenshots/dashboard_executive_sales.jpg" alt="Executive Sales Dashboard" width="380" /> |
+| **Delivery &amp; Reviews Analytics** | <img src="docs/screenshots/dashboard_delivery_reviews.jpg" alt="Delivery & Reviews Dashboard" width="380" /> |
+| **User CSV Upload Workspace** | <img src="docs/screenshots/dashboard_upload_csv.jpg" alt="User CSV Upload Workspace" width="380" /> |
+
+</div>
+
+Additional screenshots you can add after starting Docker services:
 - Airflow DAG graph view (`docs/screenshots/airflow_dag.png`)
 - Metabase Executive Sales Overview (`docs/screenshots/metabase_executive.png`)
 
